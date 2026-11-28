@@ -59,7 +59,7 @@ function makeRow(item) {
   const row = element("tr");
   row.id = `row-${item.id}`;
   const name = element("strong", item.display_name);
-  const kind = element("span", item.kind === "icu" ? "ICU 設定" : "TAK 套件", "badge text-bg-secondary");
+  const kind = element("span", item.kind === "icu" ? "ICU 設定" : item.kind === "uas" ? "UAS Tool 設定" : "TAK 套件", "badge text-bg-secondary");
   const file = cell("檔案", name);
   file.append(element("br"), kind);
   const status = cell("狀態", element("span", "", "share-state badge text-bg-secondary"), `status-${item.id}`);

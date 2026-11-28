@@ -27,6 +27,7 @@ import media_registry as media
 import service_health
 from console_ui import breadcrumb, navbar
 from build_icu_qr import RTSP_PORT, build_profile
+from build_uas_tool_pref import build_profile as build_uas_profile
 from certificate_validity import local_expiry
 from icu_profiles import SQUADS, stream_path
 import squad_groups
@@ -972,6 +973,11 @@ def media_viewer_switch() -> Response:
     return redirect(destination + "?result=viewer", code=303)
 
 
+# A UAS Tool preference file holds the device password, so its share is short-lived.
+UAS_SHARE_TTL_MINUTES = 20
+UAS_SHARE_DOWNLOADS = 3
+
+
 @app.post("/media/device/reveal")
 def media_device_reveal() -> Response:
     key = request.form.get("key", "")
@@ -993,6 +999,29 @@ def media_device_qr(key: str, scheme: str) -> Response:
     output = io.BytesIO()
     qrcode.make(media.device_url(item, scheme)).save(output, format="PNG")
     return Response(output.getvalue(), content_type="image/png")
+
+
+@app.post("/media/device/uas")
+def media_device_uas() -> Response:
+    """Share one device's RTSP-Push settings as an ATAK UAS Tool preference file."""
+    key = request.form.get("key", "")
+    item = media.load()["publishers"].get(key)
+    if not item or item["kind"] != "device" or not item["enabled"]:
+        return Response("Device is unavailable", 404)
+    try:
+        # Plain RTSP: ATAK 5.7 Video Aliases cannot play RTSPS.
+        profile = build_uas_profile("takbox.local", RTSP_PORT, item["paths"][0],
+                                    item["user"], item["password"])
+        share_id = portal.create_share("uas", "", UAS_SHARE_TTL_MINUTES, UAS_SHARE_DOWNLOADS,
+                                       profile=profile, media_owner=key, media_path=item["paths"][0],
+                                       display_name="UAS-" + item["name"])
+    except (OSError, ValueError) as exc:
+        return Response(str(exc), 409)
+    row = portal.get_share_by_id(share_id)
+    return jsonify({"qr_image_url": f"/qr.png/{row['token']}",
+                    "qr_url": f"{portal.PUBLIC_BASE}/q/{row['token']}",
+                    "expires_at": portal.local_time(row["expires_at"]),
+                    "max_downloads": row["max_downloads"]})
 
 
 @app.post("/media/update")

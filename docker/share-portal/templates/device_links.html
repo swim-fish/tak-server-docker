@@ -5,5 +5,6 @@
   <div class="alert alert-danger" role="alert" data-device-error hidden>無法取得連線資訊。請重新整理頁面。</div>
   <div class="provision-choices" data-device-cards hidden>
     {% for scheme in ['rtsp', 'rtsps'] %}<article class="provision-choice" data-protocol="{{ scheme }}"><strong>{{ scheme|upper }} 發布</strong><input class="form-control" type="text" readonly aria-label="{{ scheme|upper }} 發布網址"><button class="btn btn-outline-info" type="button" data-device-copy>複製 {{ scheme|upper }} 網址</button><img class="qr img-fluid" alt="{{ scheme|upper }} 發布 QR Code"></article>{% endfor %}
+    <article class="provision-choice" data-uas><strong>ATAK UAS Tool</strong><span>產生 RTSP-Push 設定檔的 QR，由 ATAK 掃描匯入。設定檔內含設備密碼；分享 20 分鐘或下載 3 次後失效。</span><button class="btn btn-outline-info" type="button" data-uas-create>建立 UAS Tool 設定 QR</button><div class="alert alert-danger" role="alert" data-uas-error hidden>無法建立 UAS Tool 設定分享。</div><div data-uas-result hidden><img class="qr img-fluid" alt="UAS Tool 設定 QR Code"><p data-uas-expiry></p><a data-uas-link target="_blank" rel="noopener noreferrer">開啟分享頁</a></div></article>
   </div>
 </div>

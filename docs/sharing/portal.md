@@ -19,11 +19,12 @@ docker compose --profile sharing up -d --build share-admin share-public
 
 ## 分享規則
 
-可建立兩種分享：
+可建立三種分享：
 
 | 類型 | 來源與 QR 行為 |
 | --- | --- |
 | ICU 設定 | 可即時用目前 `mediamtx_publish_password` 產生 `initial.prefs`，或選 `runtime/packages/icu/` 內的 `.prefs`。QR 開啟 `icu://download?url=...`。 |
+| UAS Tool 設定 | 由 MediaMTX 管理頁的一般設備「連線資訊」建立，內容是該設備的 RTSP-Push 設定與發布帳密，固定 20 分鐘或 3 次下載。QR 使用 `tak://com.atakmap.app/import?url=.../uas-tool.pref` 交給 ATAK 匯入。見 [UAS Tool QR Code](../mediamtx/uas-tool-qrcode.md)。 |
 | ATAK DPK／ZIP | 從 `runtime/packages/atak/` 選檔，建立當下複製快照。QR 使用 `tak://com.atakmap.app/import?url=...` 交給 ATAK 下載及匯入；仍須由使用者確認。直接用瀏覽器下載則須自行在 ATAK 匯入。 |
 
 每次建立 DPK／ZIP 分享時，下載檔名使用 `<前綴>_YYYYMMDD_HHMMSS_ffffff.dpk` 或 `.zip`，時間為臺灣時間，末尾六碼是微秒。例如單一 Alpha 群組的憑證套件為 `Alpha_20260929_120506_123456.dpk`；沒有可辨識的單一群組時使用 `TAK` 前綴。引導式佈建及憑證分享會依群組自動選前綴，其他套件分享預設為 `TAK`。即使同一微秒建立兩筆分享，也會遞增時間戳記，確保下載檔名不同；來源檔名、快照內容與憑證辨識名稱不變。這可避開裝置端同名下載檔的覆寫路徑。若要更新 ATAK 設定或憑證，先[重建 DPK](../atak/connection.md#修正信任包而不重建-pki)或簽發新套件，再建立分享；重新分享舊 DPK 不會改變 Manifest `uid` 或檔案內容。已建立的舊分享仍沿用建立時的下載檔名。

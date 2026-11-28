@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local TAK package and ICU profile sharing portal."""
+"""Local TAK package, ICU profile and UAS Tool preference sharing portal."""
 
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ import qrcode
 from flask import Flask, Response, request
 
 from build_icu_qr import RTSP_PORT, build_profile, build_uri
+from build_uas_tool_pref import PROFILE_FILENAME as UAS_PROFILE_FILENAME, build_uri as build_uas_uri
 from console_ui import navbar
 
 
@@ -149,6 +150,8 @@ def share_label(row: sqlite3.Row) -> str:
     """Return an identifiable console label without changing the download filename."""
     if row["display_name"]:
         return row["display_name"]
+    if row["kind"] == "uas":
+        return "UAS-" + ((row["media_path"] or "").strip("/") or "Tool")
     if row["kind"] == "icu":
         path = row["media_path"] or ""
         if not path:
@@ -267,11 +270,13 @@ def create_share(kind: str, source: str, ttl_minutes: int | None,
         raise ValueError("分享時間須介於 1 分鐘與 7 天")
     if max_downloads is not None and not 1 <= max_downloads <= 10000:
         raise ValueError("下載上限須介於 1 與 10000 次")
-    if kind not in {"icu", "file"}:
+    if kind not in {"icu", "uas", "file"}:
         raise ValueError("分享種類無效")
-    if profile is not None and (kind != "icu" or source or not 0 < len(profile) <= 1024 * 1024):
+    if profile is not None and (kind == "file" or source or not 0 < len(profile) <= 1024 * 1024):
         raise ValueError("ICU profile is invalid")
-    if (media_owner is None) != (media_path is None) or (media_owner is not None and kind != "icu"):
+    if kind == "uas" and profile is None:
+        raise ValueError("UAS Tool profile is required")
+    if (media_owner is None) != (media_path is None) or (media_owner is not None and kind == "file"):
         raise ValueError("Media share metadata is invalid")
     if display_name is not None and (not display_name or len(display_name) > 200):
         raise ValueError("Share display name is invalid")
@@ -282,7 +287,10 @@ def create_share(kind: str, source: str, ttl_minutes: int | None,
     share_id = uuid.uuid4().hex
     stored_name = uuid.uuid4().hex
     target = FILE_DIR / stored_name
-    if kind == "icu" and not source:
+    if kind == "uas":
+        target.write_bytes(profile)
+        filename = UAS_PROFILE_FILENAME
+    elif kind == "icu" and not source:
         if profile is None:
             password = PUBLISH_PASSWORD_FILE.read_text(encoding="utf-8").rstrip("\r\n")
             data = build_profile("takbox.local", RTSP_PORT, "live/", "atak-publisher", password)
@@ -358,7 +366,8 @@ def set_paused(paused: bool) -> None:
 
 def file_url(row: sqlite3.Row) -> str:
     base = f"{PUBLIC_BASE}/d/{row['token']}"
-    if row["kind"] == "file":
+    # ATAK chooses its importer from the file extension in the URL.
+    if row["kind"] in {"file", "uas"}:
         return f"{base}/{quote(row['delivery_filename'] or row['filename'])}"
     return base
 
@@ -366,6 +375,8 @@ def file_url(row: sqlite3.Row) -> str:
 def qr_value(row: sqlite3.Row) -> str:
     if row["kind"] == "icu":
         return build_uri(file_url(row))
+    if row["kind"] == "uas":
+        return build_uas_uri(file_url(row))
     return "tak://com.atakmap.app/import?url=" + quote(file_url(row), safe="")
 
 
@@ -373,6 +384,10 @@ def qr_png(row: sqlite3.Row) -> bytes:
     output = io.BytesIO()
     qrcode.make(qr_value(row)).save(output, format="PNG")
     return output.getvalue()
+
+
+KIND_BADGES = {"icu": "ICU 設定", "uas": "UAS Tool 設定"}
+KIND_TITLES = {"icu": "TAK ICU 設定", "uas": "ATAK UAS Tool 設定"}
 
 
 def remaining_text(seconds: int) -> str:
@@ -406,7 +421,7 @@ def admin_page(csrf: str) -> bytes:
         f"{esc(PUBLIC_BASE)}/q/{esc(row['token'])}</a></li>" for row in active_rows)
     table = "".join(
         f"<tr id='row-{row['id']}' class='{'inactive' if terminal else ''}'>"
-        f"<td data-label='檔案'><strong>{esc(share_label(row))}</strong><br><span class='badge text-bg-secondary'>{'ICU 設定' if row['kind'] == 'icu' else 'TAK 套件'}</span></td>"
+        f"<td data-label='檔案'><strong>{esc(share_label(row))}</strong><br><span class='badge text-bg-secondary'>{KIND_BADGES.get(row['kind'], 'TAK 套件')}</span></td>"
         f"<td data-label='狀態' class='{'status-live' if status == '分享中' else 'status-muted'}' id='status-{row['id']}' data-expiry='{row['expires_at'] or ''}'><span class='share-state badge {'text-bg-success' if status == '分享中' else 'text-bg-secondary'}'>{esc(status)}</span>"
         f"<small class='share-countdown' {'hidden' if status != '分享中' else ''}>{remaining_text(row['expires_at'] - now) if row['expires_at'] else '無時間限制'}</small></td>"
         f"<td data-label='已使用／上限' id='count-{row['id']}'>{row['accepted']} / {row['max_downloads'] or '∞'}</td>"
@@ -472,7 +487,7 @@ def admin_page(csrf: str) -> bytes:
 
 
 def public_page(row: sqlite3.Row, qr: bool) -> bytes:
-    kind = "TAK ICU 設定" if row["kind"] == "icu" else "ATAK Data Package／ZIP"
+    kind = KIND_TITLES.get(row["kind"], "ATAK Data Package／ZIP")
     uri = qr_value(row)
     body = (f"<h1>{esc(kind)}</h1><section class='card'><p>檔案：{esc(row['filename'])}</p>"
             f"<p>截止時間：{esc(local_time(row['expires_at']))}</p>"
@@ -539,7 +554,8 @@ def download_response(row: sqlite3.Row, token: str) -> Response:
     if not path.is_file():
         return Response("Not found", 404)
     size = path.stat().st_size
-    content_type = "application/xml; charset=utf-8" if row["kind"] == "icu" else "application/octet-stream"
+    content_type = ("application/xml; charset=utf-8" if row["kind"] in {"icu", "uas"}
+                    else "application/octet-stream")
     filename = row["delivery_filename"] or row["filename"]
     fallback = "".join(
         char if (char.isascii() and char.isalnum()) or char in "._-" else "_"
@@ -595,6 +611,6 @@ def named_download(token: str, filename: str) -> Response:
     if error is not None:
         return error
     assert row is not None
-    if row["kind"] != "file" or filename != (row["delivery_filename"] or row["filename"]):
+    if row["kind"] not in {"file", "uas"} or filename != (row["delivery_filename"] or row["filename"]):
         return Response("Not found", 404)
     return download_response(row, token)

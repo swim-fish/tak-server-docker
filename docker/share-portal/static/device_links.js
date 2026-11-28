@@ -30,8 +30,33 @@ document.querySelectorAll(".device-links").forEach((panel) => {
       reveal.disabled = false;
     }
   });
+  const uas = panel.querySelector("[data-uas]");
+  const uasCreate = uas.querySelector("[data-uas-create]");
+  const uasError = uas.querySelector("[data-uas-error]");
+  const uasResult = uas.querySelector("[data-uas-result]");
+  uasCreate.addEventListener("click", async () => {
+    uasError.hidden = true;
+    uasCreate.disabled = true;
+    try {
+      const response = await fetch("/media/device/uas", {method: "POST", credentials: "same-origin",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: new URLSearchParams({csrf: panel.dataset.csrf, key: panel.dataset.deviceKey})});
+      if (!response.ok) throw new Error("UAS Tool share is unavailable");
+      const share = await response.json();
+      uasResult.querySelector("img").src = share.qr_image_url;
+      uasResult.querySelector("[data-uas-expiry]").textContent =
+        `分享至 ${share.expires_at}；最多 ${share.max_downloads} 次下載`;
+      uasResult.querySelector("[data-uas-link]").href = share.qr_url;
+      uasResult.hidden = false;
+    } catch (_error) {
+      uasError.hidden = false;
+    } finally {
+      uasCreate.disabled = false;
+    }
+  });
   hide.addEventListener("click", () => {
     cards.hidden = true; hide.hidden = true; reveal.hidden = false;
+    uasResult.hidden = true; uasError.hidden = true;
     panel.querySelectorAll("input").forEach((field) => field.value = "");
     panel.querySelectorAll("img").forEach((image) => image.removeAttribute("src"));
   });

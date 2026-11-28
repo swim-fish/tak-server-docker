@@ -37,6 +37,7 @@
 | 檢視 ICU、無人機、ATAK 與 WebRTC 的影像流向和加密狀態 | [本機影像處理與流向](mediamtx/video-flow.md) |
 | Inspect `authInternalUsers` permissions and the three MediaMTX Compose nodes | [MediaMTX authorization and node diagrams](mediamtx/auth-and-compose-nodes.md) |
 | 用 QR Code 佈建 TAK ICU 影像發布設定 | [ICU QR Code](mediamtx/icu-qrcode.md) |
+| 用 QR Code 佈建 ATAK UAS Tool 的 RTSP-Push 設定 | [UAS Tool QR Code](mediamtx/uas-tool-qrcode.md) |
 | 檢視即時影像、公開 WebRTC 開關及管理小隊／裝置發布身分 | [MediaMTX 管理](mediamtx/management.md) |
 | 分享 ICU 設定或 ATAK DPK／ZIP，管理 Mumble | [分享與管理頁](sharing/portal.md) |
 | 單筆／批次簽發 TAK 憑證、替換 Vx 任務套件 | [引導式佈建計畫與現況](plans/guided-provisioning.md) |

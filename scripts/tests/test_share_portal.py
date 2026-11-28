@@ -872,6 +872,70 @@ class SharePortalTests(unittest.TestCase):
             self.assertIn("/certificates/groups?result=complete", response.headers["Location"])
             worker.assert_called_once_with("group_batch", changes=[change])
 
+    def test_uas_tool_share_delivers_a_pref_file_through_a_tak_import_link(self) -> None:
+        from build_uas_tool_pref import build_profile as build_uas_profile
+
+        profile = build_uas_profile("takbox.local", 8554, "live/device/drone-01",
+                                    "device-0a1b", "test-device-secret")
+        with self.assertRaises(ValueError):
+            portal.create_share("uas", "", 10, 1)
+        portal.create_share("uas", "", 10, 1, profile=profile, media_owner="device:0a1b",
+                            media_path="live/device/drone-01")
+        row = portal.list_shares()[0][0]
+        self.assertEqual((row["kind"], row["filename"]), ("uas", "uas-tool.pref"))
+        self.assertEqual(portal.share_label(row), "UAS-live/device/drone-01")
+        qr = urlparse(portal.qr_value(row))
+        self.assertEqual((qr.scheme, qr.netloc, qr.path), ("tak", "com.atakmap.app", "/import"))
+        download_url = parse_qs(qr.query)["url"][0]
+        self.assertTrue(download_url.endswith(f"/d/{row['token']}/uas-tool.pref"))
+        self.assertNotIn("test-device-secret", portal.qr_value(row))
+        client = portal.app.test_client()
+        page = client.get(f"/q/{row['token']}").data.decode("utf-8")
+        self.assertIn("ATAK UAS Tool 設定", page)
+        self.assertIn("交給 ATAK 匯入", page)
+        self.assertEqual(client.get(f"/d/{row['token']}/other.pref").status_code, 404)
+        response = client.get(urlparse(download_url).path, buffered=True)
+        self.assertEqual(response.data, profile)
+        self.assertTrue(response.headers["Content-Type"].startswith("application/xml"))
+        self.assertEqual(client.get(urlparse(download_url).path).status_code, 410)
+        self.assertIn("UAS Tool 設定", portal.admin_page("csrf").decode("utf-8"))
+
+    def test_device_uas_tool_share_requires_an_enabled_device_and_stops_with_it(self) -> None:
+        import share_admin_flask as admin
+
+        device = {"kind": "device", "name": "Drone 01", "user": "device-0a1b",
+                  "password": "test-device-secret", "enabled": True, "paths": ["live/device/drone-01"]}
+        squad = {"kind": "squad", "name": "Alpha", "user": "icu-alpha", "password": "test-squad-secret",
+                 "enabled": True, "paths": ["live/alpha/1/VIDEO_1"]}
+        registry = {"publishers": {"device:0a1b": device, "device:off": {**device, "enabled": False},
+                                   "squad:alpha": squad}}
+        auth = "Basic " + base64.b64encode(b"admin:test-admin-password-that-is-long-enough").decode()
+        headers = {"Authorization": auth, "Host": "127.0.0.1:8766"}
+        client = admin.app.test_client()
+        with patch.object(admin.media, "load", return_value=registry):
+            self.assertEqual(client.post("/media/device/uas", headers=headers,
+                                         data={"key": "device:0a1b"}).status_code, 403)
+            for key in ("device:off", "squad:alpha", "device:missing"):
+                with self.subTest(key=key):
+                    self.assertEqual(client.post("/media/device/uas", headers=headers,
+                                                 data={"csrf": admin.CSRF, "key": key}).status_code, 404)
+            self.assertEqual(portal.list_shares()[0], [])
+            response = client.post("/media/device/uas", headers=headers,
+                                   data={"csrf": admin.CSRF, "key": "device:0a1b"})
+        self.assertEqual(response.status_code, 200)
+        row = portal.list_shares()[0][0]
+        self.assertEqual(response.get_json()["qr_image_url"], f"/qr.png/{row['token']}")
+        self.assertEqual(response.get_json()["max_downloads"], 3)
+        self.assertEqual((row["kind"], row["media_owner"], row["media_path"], row["display_name"]),
+                         ("uas", "device:0a1b", "live/device/drone-01", "UAS-Drone 01"))
+        self.assertEqual(row["expires_at"] - row["created_at"], 20 * 60)
+        profile = (portal.FILE_DIR / row["stored_name"]).read_text(encoding="utf-8")
+        self.assertIn("test-device-secret", profile)
+        self.assertIn(">live/device/drone-01<", profile)
+        self.assertNotIn("test-device-secret", response.get_data(as_text=True))
+        self.assertEqual(portal.stop_media_shares("device:0a1b"), 1)
+        self.assertEqual(client.get(f"/qr.png/{row['token']}", headers=headers).status_code, 410)
+
     def test_device_path_uses_url_input_group(self) -> None:
         import share_admin_flask as admin
 
