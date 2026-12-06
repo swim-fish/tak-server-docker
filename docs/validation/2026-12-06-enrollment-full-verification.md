@@ -285,6 +285,8 @@ CNSA 1.0：TLS 1.2 以上、AES-256、ECDHE P-384、SHA-384、RSA 3072 以上或
 | 群組 | 註冊後 `8089` 以新憑證連線，群組是 `tak_alpha` 的 IN 與 OUT |
 | 連結的主機寫 IP | ATAK 顯示「The TAK Server's identity could not be verified」，因為伺服器憑證沒有這個 IP。按 Cancel 後既有的 `8089` 連線不受影響 |
 | 第一次送出的連結 | ATAK 收到（日誌有 `uri processing`）但沒有顯示對話框；第二次才顯示。原因不明 |
+| 裝置不信任 TAK CA | 第二台裝置（平板，ATAK 5.8.0.12）沒有 TAK CA 的信任庫時，主機寫 `takbox.local` 也一樣顯示「The TAK Server's identity could not be verified」，註冊無法進行。匯入只含 TAK CA 信任庫與 TAK Chat 設定的資料包之後，同一個連結就註冊成功（驗證 3 次、RSA 4096）。所以每台裝置在註冊之前都要先取得 TAK CA 的信任 |
+| 註冊後 ATAK 不在前景 | 平板註冊成功後回到桌面，ATAK 的行程不在；重新開啟後 `8089` 以 `tak_alpha` 連線，TAK Chat 自動以新帳號登入。原因沒有追查 |
 | TAK Chat（V3 的一部分） | 註冊後不重新啟動時仍以舊帳號登入；重新啟動 ATAK 後改以 `ldap-test-i` 登入 Prosody。這時目錄密碼已刪除，聊天密碼只在 Prosody 的內部帳號 |
 | 到期（V1） | 到期後約 12 秒，手機送出 ping 時既有的 `8089` 連線被伺服器關閉（[20 分鐘到期測試](2026-09-26-certificate-expiry-20m.md)記載既有連線照常，和這次不同，原因沒有追查）。ATAK 之後約每 16 秒以過期憑證重連，伺服器回 `certificate unknown`；觀察 6 分鐘，ATAK 沒有連 `8446` 重新註冊，也沒有跳出視窗 |
 | `401`（V14） | 以已刪除的密碼送出註冊連結：ATAK 顯示「Registration failed: Invalid credentials」，有 Cancel 與 Retry。按 Cancel 後連線仍在清單且維持啟用，帳密沒有清掉：重新啟動 ATAK 後 TAK Chat 在 10 秒內以存著的帳密登入。之後 ATAK 停止重連 `8089` |
@@ -293,7 +295,37 @@ CNSA 1.0：TLS 1.2 以上、AES-256、ECDHE P-384、SHA-384、RSA 3072 以上或
 
 - V1 與 V14 合起來的意思：憑證到期後，ATAK 不會自己用存著的密碼重新註冊，所以方案 A 刪除註冊密碼不會讓手機在到期時失去帳密；但到期後 `8089` 就斷了，要由操作者重發註冊連結。效期不能只看安全面，還要看重發連結的工作量。
 - 前一份紀錄記載 `8446` 沒開時註冊失敗會清掉帳密並移除 `8089` 連線；這次的 `401` 沒有這樣做。兩者的差別在於伺服器有沒有回應，這次沒有再測 `8446` 不通的情況。
+- 信任庫要在註冊之前送到裝置。這次用 adb 放進平板，再由使用者在 ATAK 的 Import Manager 匯入。使用者指出 ATAK 也能用和註冊相同的 `tak://` 連結方式觸發資料包的匯入，這樣產生註冊連結的工具可以先送一個匯入信任庫的連結；這個做法這次沒有實測。要注意下載資料包的那一段本身也要讓裝置信任伺服器的憑證。
 - 那條談成 AES-128 的連線屬於 ATAK 的哪個元件沒有確認。收緊到 CNSA 1.0 之後，它應該改談 AES-256（它也提供 AES-256），但要實機確認。
+
+## 6. 多裝置與桌面用戶端的訊息（V3、V6、V7，主堆疊）
+
+方法：第二台裝置（平板，ATAK 5.8.0.12、TAK Chat 1.14）以 `ldap-test-j`（`tak_alpha`）照第 5 節的方式註冊，目錄密碼也已刪除。桌面用戶端用 Prosody 內部帳號 `ldap-test-k`，只在 Prosody，不在目錄。`tak-xmpp` 以 `XMPP_TLS_PROFILE=cnsa1`、`XMPP_CERT_CHAIN=takca` 執行，另外用 Git 忽略的 `runtime/xmpp-test.override.yaml` 加上測試設定：`mod_groups`（`tak_alpha` 的共用名冊）、`admin_shell`，以及後半段的 XEP-0363 上傳（`mod_http_file_share`，HTTPS `5281`，沿用同一組 CNSA TLS 設定，上限 10 MB，保存 1 天）。聊天室 `tak_alpha@conference.takbox.local` 設為 members-only、可見、持久，三個帳號都是 member。TLS 參數由一個暫時的容器在 `tak-xmpp` 的網路命名空間記錄（`5222` 的 STARTTLS 與 `5281`）。
+
+| 項目 | 結果 |
+| --- | --- |
+| 一對一（V3） | 手機與平板雙向收發成功。名冊為 `subscription="both"`，伺服器封存（MAM）兩邊都有紀錄 |
+| 共用名冊（V6） | `mod_groups` 的成員自動出現在 TAK Chat 與 Gajim。TAK Chat 不顯示群組標題，離線成員要按「Display offline contacts」才看得到；Gajim 在每個聯絡人旁顯示 `tak_alpha` 標籤。群組檔新增成員後要重新載入模組，已登入的用戶端要重新登入才看得到新成員（手機在重新啟動 ATAK 後才出現 `ldap-test-k`；在那之前 `ldap-test-k` 送來的訊息有進手機帳號的封存，但 TAK Chat 沒有顯示） |
+| 聊天室（V7） | 隱藏（hidden）的 members-only 聊天室，TAK Chat 1.14 加入不了：「Join」只列出可被發現的聊天室，對既有聊天室按「Create」會出現 `MissingMucCreationAcknowledgeException` 並離開。改為可見但 members-only 之後，可以用 Add Conference → Join 加入。手機、平板與 Gajim 三方互相收發成功，重新啟動 ATAK 後會自動回到聊天室 |
+| Jitsi Desktop 2.10.5550 | 不能用。內建的 DNS 函式庫（dnsjava 2.1.7）不讀 Windows 的 hosts 檔，也不用 mDNS，`takbox.local` 解析不到，不會建立 TCP 連線；伺服器欄位改寫 IP 之後，TLS 交握失敗，Prosody 記錄 `no shared cipher`。原因是內建的 Java 8u121 只有 TLS 1.2，加密政策限制對稱金鑰最多 128 位元，用戶端提供的 29 個套件沒有 AES-256，而 `cnsa1` 只接受 `ECDHE-ECDSA-AES256-GCM-SHA384` 與 `TLS_AES_256_GCM_SHA384` |
+| Gajim 2.7.20（Windows） | 可以用。伺服器用 `takbox.local`、`5222`、STARTTLS；TLS 1.3、`TLS_AES_256_GCM_SHA384`、`secp384r1`（用戶端先提供 P-256 與 `x25519` 的 key share，伺服器要求改用 P-384）。第一次連線顯示「signing certificate authority is not known」，比對 SHA-256 指紋後由使用者加入信任。一對一與聊天室都能收發 |
+| 不支援上傳時 | 按 TAK Chat 的附件會顯示「File transfers are not supported by XMPP server」，只能送 Map grid |
+| 上傳（XEP-0363） | 啟用後 TAK Chat 要重新啟動 ATAK 才偵測到（重連沒有重新查詢伺服器功能）。之後附件選單有 ATAK file、Gallery、Camera、Browse files、Map grid。手機與平板上傳圖片都成功，伺服器上的檔案與原檔 SHA-256 相同。ATAK 上傳的 HTTPS 是 TLS 1.2、`ECDHE-ECDSA-AES256-GCM-SHA384`（XMPP 連線本身是 TLS 1.3）。`5281` 拒絕只提供 AES-128 的用戶端 |
+| 下載（XEP-0363） | 手機與平板都失敗。TAK Chat 顯示下載確認視窗（含網址與傳送者），之後停在「Downloading...」。日誌依序為「Using TAK Server truststore」、`NetConnectString: Failed to parse net connect string`、「Download Failed - Request Data Error」，沒有連到 `5281`。上傳網址改成 TAK 主機的 IP（另簽一張 SAN 含該 IP 的 P-384 測試憑證，同一個 TAK Issuing CA）之後，手機上傳成功，平板下載的日誌完全相同。其他三個做法見下方說明 |
+| Gajim 與上傳 | Gajim 收到 TAK Chat 的檔案訊息只看到一般連結，沒有預覽，也沒有去下載。Gajim 自己上傳時顯示根憑證不受信任：它的 HTTPS 用 Windows 的憑證存放區，不用 XMPP 那邊加入信任的單張憑證 |
+| Map grid | 選地圖上的一點後，TAK Chat 把該點的 MGRS 座標以文字放進訊息。收到的一方顯示成可以點的連結，點了以後地圖移到該點，並詢問是否放標記。這不是 CoT，只是文字 |
+| 訊息內容 | 封存中的文字、檔案與 Map grid 訊息都只有 `body`、`origin-id`、`urn:xmpp:tak` 的 `uid`（裝置 UID）與 `occupant-id`，沒有 OOB（`jabber:x:oob`），也沒有夾帶 CoT。檔案訊息的 `body` 就是下載網址 |
+
+說明：
+
+- TAK Chat 不經 XMPP 傳 CoT。位置、標記與資料包仍走 TAK Server（`8089`）；聊天裡只有 Map grid 文字與檔案網址。
+- 每則 TAK Chat 訊息都帶發送裝置的 UID，所以 Prosody 的封存（一對一與聊天室）會保存裝置 UID 與訊息內容。封存期限 `archive_expires_after` 是 1 週。
+- 下載失敗另外試了三個做法，結果都相同（平板，每次用一則新的檔案訊息）：
+  1. 用資料包把 `takchatUseTakServerCreds_host` 設成完整連線字串（`takbox.local:8089:ssl`）。日誌與錯誤不變。
+  2. 取消再重新勾選「Use TAK Server Credentials」。外掛自己把這個值寫回只有主機名稱，所以只有主機名稱是外掛的正常值，不是設定錯誤。
+  3. 改用 TAK Chat 自己的帳密與信任庫（Chat Credentials 與 Chat TrustStore，信任庫只含 TAK 根 CA）。登入成功；下載時日誌改為「Using Chat Specific truststore」，接著仍是 `NetConnectString: Failed to parse net connect string` 與「Request Data Error」，也沒有連到 `5281`。
+  - 所以失敗和網址主機、連線字串設定、信任庫來源與帳密都無關，發生在 ATAK 的 `HTTPRequestService` 處理下載請求、還沒有連線的時候。原因沒有找到；可能是 TAK Chat 1.14 與這版 ATAK 的相容問題，要換版本或查外掛原始碼才能確認。
+- 每次啟動 ATAK 都會出現「TLS certificate expires in 0 days」的提醒，因為測試用的憑證效期只有 1 天，剩不到 1 天就提醒。
 
 ## 結論
 
@@ -317,10 +349,14 @@ CNSA 1.0：TLS 1.2 以上、AES-256、ECDHE P-384、SHA-384、RSA 3072 以上或
 9. 撤銷只存在 TAK 的資料庫：資料庫還原會讓撤銷失效，還原點之後的憑證撤銷不了。專案要自己保存一份清冊與撤銷紀錄，還原後重新套用，並把撤銷同步寫入 CRL。
 10. 成功的註冊不寫日誌，certadmin 資料表是唯一的紀錄，而且其中含有效的權杖。
 11. ATAK 5.8 一次註冊驗證 3 次、用 Basic、產生 RSA 4096。憑證到期後既有連線被關閉（這次的量測），ATAK 不會自動重新註冊；註冊收到 `401` 時不清帳密、不移除連線。所以方案 A 刪除註冊密碼是安全的，但每次到期都要重發註冊連結。
+12. 文字訊息在 CNSA 1.0 的 Prosody 上可行：TAK Chat 與 Gajim 的一對一、共用名冊與 members-only 聊天室都能用。聊天室必須設為可見，TAK Chat 才加得進去。Jitsi Desktop 2.10 因為只有 AES-128，連不上。
+13. 檔案傳輸目前不可行：XEP-0363 上傳可以符合 CNSA，ATAK 也上傳得了，但 TAK Chat 1.14 下載失敗，而且和網址主機、連線字串設定與信任庫來源都無關。TAK Chat 不經 XMPP 傳 CoT。
 
 ## 沒有測試
 
-- 手機：撤銷後的畫面（V2）；收發訊息與全新安裝的手機（V3 其餘部分）；到期「前」的提醒視窗（1 小時的憑證沒有看到；前一份紀錄在剩不到一天時看到過）；伺服器收緊到 CNSA 1.0 之後 ATAK 能不能連線。V17、V1、V14 已在第 5 節實測。
+- 手機：撤銷後的畫面（V2）；全新安裝的手機（V3 其餘部分）；伺服器收緊到 CNSA 1.0 之後 ATAK 能不能連線 TAK Server。V17、V1、V14 已在第 5 節實測，收發訊息與到期前的提醒已在第 6 節實測。
+- 檔案：其他版本的 TAK Chat 或 ATAK 能不能下載；ATAK file（分享地圖物件）選項；Gajim 下載 TAK Chat 的檔案（要先讓 Windows 信任 TAK CA）。
+- 用 `tak://` 連結觸發資料包匯入（第 5 節說明）。
 - 上面兩個前提條件的對策（保留名稱檢查、弱金鑰監看）沒有實作與測試。
 - 一次性方案的整體組合沒有實機量測，只有各元件的量測。
 - 實驗堆疊與主堆疊的差異：實驗堆疊用檔案帳號、測試 CA 與單一節點；`8089` 的 CNSA 設定在實驗堆疊只以 PC 的 OpenSSL 驗證，沒有 ATAK。

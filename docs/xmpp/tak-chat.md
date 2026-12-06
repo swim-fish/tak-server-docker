@@ -22,7 +22,7 @@ ATAK 的 TAK Chat plugin 以 XMPP 提供一對一聊天、聊天室、離線訊�
 
 Prosody 的設定在 `config/xmpp/prosody.cfg.lua`，不含密碼。管理以容器內的 `prosodyctl shell` 進行（`admin_shell` 模組，只用容器內的 socket，不開通訊埠），例如 `docker compose --profile xmpp exec -u prosody tak-xmpp prosodyctl shell "c2s:show()"`。簽章演算法的限制在 `config/xmpp/openssl-internal.cnf`，因為 Prosody 沒有這個選項。
 
-沒有納入：HTTP 檔案上傳（XEP-0363）。TAK Chat 送檔需要它，目前只能收發文字。
+沒有納入：HTTP 檔案上傳（XEP-0363）。TAK Chat 送檔需要它，目前只能收發文字。測試時加上上傳服務，TAK Chat 1.14 上傳成功，但下載失敗，所以沒有納入部署，見[完整驗證](../validation/2026-12-06-enrollment-full-verification.md)第 6 節。
 
 ## 憑證鏈
 
