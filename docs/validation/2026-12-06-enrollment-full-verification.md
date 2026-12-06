@@ -319,7 +319,7 @@ CNSA 1.0：TLS 1.2 以上、AES-256、ECDHE P-384、SHA-384、RSA 3072 以上或
 說明：
 
 - TAK Chat 不經 XMPP 傳 CoT。位置、標記與資料包仍走 TAK Server（`8089`）；聊天裡只有 Map grid 文字與檔案網址。
-- 每則 TAK Chat 訊息都帶發送裝置的 UID，所以 Prosody 的封存（一對一與聊天室）會保存裝置 UID 與訊息內容。封存期限 `archive_expires_after` 是 1 週。
+- 每則 TAK Chat 訊息都帶傳送端裝置的 UID，所以 Prosody 的封存（一對一與聊天室）會保存裝置 UID 與訊息內容。封存期限 `archive_expires_after` 是 1 週。
 - 下載失敗另外試了三個做法，結果都相同（平板，每次用一則新的檔案訊息）：
   1. 用資料包把 `takchatUseTakServerCreds_host` 設成完整連線字串（`takbox.local:8089:ssl`）。日誌與錯誤不變。
   2. 取消再重新勾選「Use TAK Server Credentials」。外掛自己把這個值寫回只有主機名稱，所以只有主機名稱是外掛的正常值，不是設定錯誤。
