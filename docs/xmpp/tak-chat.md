@@ -20,7 +20,7 @@ ATAK 的 TAK Chat plugin 以 XMPP 提供一對一聊天、聊天室、離線訊�
 | 憑證 | 預設是獨立的憑證鏈，不使用 TAK 的 CA，見下一節。以 TAK 的 CA 簽發只做過測試，見[免輸入的登入流程](#免輸入的登入流程測試) |
 | 資料 | 具名 volume `xmpp-data` |
 
-Prosody 的設定在 `config/xmpp/prosody.cfg.lua`，不含密碼。簽章演算法的限制在 `config/xmpp/openssl-internal.cnf`，因為 Prosody 沒有這個選項。
+Prosody 的設定在 `config/xmpp/prosody.cfg.lua`，不含密碼。管理以容器內的 `prosodyctl shell` 進行（`admin_shell` 模組，只用容器內的 socket，不開通訊埠），例如 `docker compose --profile xmpp exec -u prosody tak-xmpp prosodyctl shell "c2s:show()"`。簽章演算法的限制在 `config/xmpp/openssl-internal.cnf`，因為 Prosody 沒有這個選項。
 
 沒有納入：HTTP 檔案上傳（XEP-0363）。TAK Chat 送檔需要它，目前只能收發文字。
 
@@ -129,6 +129,8 @@ docker compose --profile ldap --profile xmpp up -d tak-xmpp
 | XMPP 憑證改由 TAK 的 CA 簽發 | 伺服器金鑰仍是 ECDSA P-384，憑證由 TAK 的中繼 CA 簽發；以 `XMPP_CERT_CHAIN=takca` 選用 `runtime/pki/xmpp/server/takca-key.pem` 與 `takca-fullchain.pem` | 憑證鏈的簽章是 RSA 配 SHA-256，不符合 CNSA 1.0；交握的簽章仍是 ECDSA P-384 配 SHA-384 |
 
 測試時這兩組檔案是手動產生的，`provision_xmpp.py` 沒有對應的指令。
+
+另有一個只用於測試的設定 `XMPP_CLIENT_CERT=request`：服務在 TLS 交握時向用戶端要求憑證，信任 `runtime/pki/xmpp/server/client-ca.pem` 內的 CA，但不強制、登入也不使用它。實測 TAK Chat 1.14 不會送出用戶端憑證，所以 XMPP 無法改用憑證登入，見[生命週期設計草案](../plans/enrollment-ldap-xmpp-lifecycle.md#7-xmpp-能不能不靠密碼)。
 
 流程：
 

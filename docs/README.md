@@ -17,6 +17,7 @@
 | 啟用熱點與防火牆、處理重新開機後的連線 | [防火牆](network/firewall.md) |
 | 查目前的 TCP／UDP 通訊埠、對外範圍與防火牆規則 | [通訊埠與連線方向](network/ports-and-protocols.md) |
 | 啟用 TAK Chat 用的 XMPP 服務，選擇 CNSA 1.0、後量子混合或 CNSA 2.0 的 TLS 設定檔 | [XMPP 服務（TAK Chat）](xmpp/tak-chat.md) |
+| 查看 TAK Chat 各種登入與管理做法的可行性與實驗結果 | [TAK Chat：可行方案與實驗結果彙整](xmpp/feasibility-summary.md) |
 | 理解憑證鏈、SAN、TAK 信任憑證鏈資料庫與更新 CRL | [憑證與撤銷](security/certificates.md) |
 | 查各服務憑證由哪個 CA 簽發，以及金鑰、簽章與有效期間 | [憑證鏈總覽](reference/certificate-chains.md) |
 | 主機 IP 變更後重新簽發服務憑證 SAN | [服務憑證 SAN 更新](security/service-san-renewal.md) |
@@ -30,6 +31,7 @@
 | 以 OpenLDAP／AD 群組管理 TAK 群組，了解對登入與既有憑證的影響 | [OpenLDAP 與 TAK Server 群組管理](tak-server/openldap-groups.md) |
 | 升級 TAK Server 到 5.9-RELEASE-24（Java 25、schema 109、憑證金鑰長度的影響） | [5.9-RELEASE-24 升級計畫](plans/takserver-5.9-release-24-upgrade.md) |
 | 升級 TAK Server 到 5.8-RELEASE-92，並啟用 OpenLDAP 群組 | [升級與 OpenLDAP 導入計畫](plans/takserver-5.8-release-92-upgrade.md) |
+| 開放 `8446` 註冊時，帳號、密碼、憑證與 XMPP 要怎麼管理與封鎖（設計草案） | [註冊結合 OpenLDAP 與 XMPP 的生命週期](plans/enrollment-ldap-xmpp-lifecycle.md) |
 | 比較 TAK Server 接 LDAP 的方式，規劃把 OpenLDAP 加進本專案 | [OpenLDAP 導入計畫](plans/openldap.md) |
 | 查 OpenLDAP 還沒驗證的項目與補測的做法 | [OpenLDAP 補測計畫](plans/openldap-test-plan.md) |
 | 依畫面操作簽發、交付、群組與撤銷 | [憑證控制台使用手冊](tak-server/certificate-operator-guide.md) |

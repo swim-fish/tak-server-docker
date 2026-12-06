@@ -198,6 +198,7 @@ services:
       XMPP_TLS_PROFILE: ${XMPP_TLS_PROFILE:-cnsa1}
       XMPP_AUTH: ${XMPP_AUTH:-internal}
       XMPP_CERT_CHAIN: ${XMPP_CERT_CHAIN:-}
+      XMPP_CLIENT_CERT: ${XMPP_CLIENT_CERT:-}
       OPENSSL_CONF: /etc/prosody/openssl-${XMPP_AUTH:-internal}.cnf
       # Trust anchor for LDAPS when XMPP_AUTH is ldap.
       LDAPTLS_CACERT: /certs/ldap-root-ca.pem

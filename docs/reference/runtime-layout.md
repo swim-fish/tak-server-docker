@@ -109,6 +109,7 @@ Get-Content .\runtime\secrets\mumble_server_password
 | `runtime/pki/xmpp/server/ldap-root-ca.pem` | `XMPP_AUTH=ldap` 時驗證 LDAPS 憑證用的根 CA，由 `provision_xmpp.py ldap` 複製 |
 | `runtime/secrets/xmpp-ldap.env` | `XMPP_AUTH=ldap` 時傳給容器的目錄查詢帳號密碼 |
 | `runtime/secrets/ldap_user_<名稱>` | `provision_xmpp.py ldap-password` 為目錄使用者設定的密碼 |
+| `runtime/pki/xmpp/server/client-ca.pem` | 只在測試 `XMPP_CLIENT_CERT=request` 時存在：服務向用戶端要求憑證時信任的 CA 鏈，手動複製 |
 | `runtime/pki/xmpp/server/takca-key.pem`、`takca-fullchain.pem` | 只在測試 `XMPP_CERT_CHAIN=takca` 時存在：TAK 中繼 CA 簽發的 P-384 伺服器憑證，手動產生 |
 
 ## OpenLDAP（選用）

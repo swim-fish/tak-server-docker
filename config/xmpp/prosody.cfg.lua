@@ -64,6 +64,8 @@ modules_enabled = {
 	"roster", "saslauth", "tls", "disco",
 	"private", "vcard4", "vcard_legacy", "pep",
 	"carbons", "mam", "smacks", "ping", "time", "version",
+	-- Administration through "prosodyctl shell" inside the container. It opens no network port.
+	"admin_shell",
 }
 modules_disabled = { "s2s" }
 
@@ -85,6 +87,16 @@ ssl = {
 	curveslist = tls.curveslist,
 	options = { cipher_server_preference = true, no_compression = true, no_ticket = true },
 }
+
+-- XMPP_CLIENT_CERT=request asks a client for a certificate of the CAs in /certs/client-ca.pem.
+-- The certificate is not required, and the login does not use it. It is for tests of
+-- certificate logins. "capath = false" keeps the CAs of the image out of the trust.
+local client_cert = Lua.os.getenv("XMPP_CLIENT_CERT") or ""
+if client_cert == "request" then
+	c2s_ssl = { cafile = "/certs/client-ca.pem", capath = false, verify = { "peer", "client_once" } }
+elseif client_cert ~= "" then
+	Lua.error("XMPP_CLIENT_CERT must be empty or request")
+end
 
 VirtualHost(domain)
 

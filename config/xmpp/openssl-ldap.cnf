@@ -12,3 +12,7 @@ system_default = system_default_sect
 
 [system_default_sect]
 SignatureAlgorithms = ecdsa_secp384r1_sha384:mldsa87:rsa_pss_rsae_sha384:rsa_pss_rsae_sha256:rsa_pkcs1_sha256
+# Signatures that a client may use for its own certificate. They matter only when the
+# listener asks for a client certificate (XMPP_CLIENT_CERT=request). The certificates of
+# the TAK CA have RSA keys; without this line a client does not send one.
+ClientSignatureAlgorithms = ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pss_rsae_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha256
