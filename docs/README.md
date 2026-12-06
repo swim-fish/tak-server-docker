@@ -32,6 +32,7 @@
 | 升級 TAK Server 到 5.9-RELEASE-24（Java 25、schema 109、憑證金鑰長度的影響） | [5.9-RELEASE-24 升級計畫](plans/takserver-5.9-release-24-upgrade.md) |
 | 升級 TAK Server 到 5.8-RELEASE-92，並啟用 OpenLDAP 群組 | [升級與 OpenLDAP 導入計畫](plans/takserver-5.8-release-92-upgrade.md) |
 | 開放 `8446` 註冊時，帳號、密碼、憑證與 XMPP 要怎麼管理與封鎖（設計草案） | [註冊結合 OpenLDAP 與 XMPP 的生命週期](plans/enrollment-ldap-xmpp-lifecycle.md) |
+| 查 `8446` 註冊的 CNSA 符合程度、目錄搭配、短效密碼與安全問題的量測 | [註冊的完整驗證](validation/2026-12-06-enrollment-full-verification.md) |
 | 比較 TAK Server 接 LDAP 的方式，規劃把 OpenLDAP 加進本專案 | [OpenLDAP 導入計畫](plans/openldap.md) |
 | 查 OpenLDAP 還沒驗證的項目與補測的做法 | [OpenLDAP 補測計畫](plans/openldap-test-plan.md) |
 | 依畫面操作簽發、交付、群組與撤銷 | [憑證控制台使用手冊](tak-server/certificate-operator-guide.md) |
