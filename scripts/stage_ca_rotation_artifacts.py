@@ -54,7 +54,7 @@ def issue_leaf(stage: Path, name: str, cn: str, eku: str, san: str | None,
     openssl = shutil.which("openssl")
     if not openssl:
         raise RuntimeError("openssl is unavailable")
-    key_args = [openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:3072"]
+    key_args = [openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:4096"]
     if encrypted:
         key_args += ["-aes-256-cbc", "-pass", "env:TAK_NEW_LEAF_PASS"]
     run(*key_args, "-out", str(key), env=env)

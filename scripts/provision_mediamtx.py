@@ -71,7 +71,7 @@ def main() -> int:
                            "extendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\n"
                            "authorityKeyIdentifier=keyid,issuer\n"
                            f"subjectAltName={san}\n", encoding="ascii", newline="\n")
-            invoke(openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:3072",
+            invoke(openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:4096",
                    "-out", str(key))
             invoke(openssl, "req", "-new", "-sha256", "-key", str(key),
                    "-subj", f"/C=TW/O=TAK Local/OU=Local Test/CN={args.dns or args.ip}",

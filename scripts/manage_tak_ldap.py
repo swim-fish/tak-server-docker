@@ -219,7 +219,7 @@ def prepare(_: argparse.Namespace) -> None:
                        f"subjectAltName=DNS:{SERVICE}\n",
                        encoding="ascii", newline="\n")
         # slapd cannot prompt for a passphrase, so this key is stored unencrypted under runtime/.
-        run(openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:3072",
+        run(openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:4096",
             "-out", str(key))
         os.chmod(key, 0o600)
         run(openssl, "req", "-new", "-sha256", "-key", str(key),

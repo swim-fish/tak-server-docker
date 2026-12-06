@@ -48,7 +48,7 @@ TAK Server 的 `<ldap>` 只有一個設定區塊，但用在哪條登入路徑�
 - Federation Hub 也不使用 LDAP。連線以 X.509 驗證，管理者列在 `authorized_users.yml`；管理介面可選用 Keycloak 的 OAuth 登入。若日後要讓 Hub 管理者用目錄帳號登入，路徑是 Keycloak 接 LDAP，而不是 Hub 直接接 LDAP。
 - 本專案目前沒有啟用聯邦，也沒有部署 Federation Hub，見 [Federation Hub](../tak-server/federation-hub.md)。
 
-## 3. 官方 LDAP 套件（`takserver-ldap-5.8-RELEASE-92`）
+## 3. 官方 LDAP 套件（`takserver-ldap-5.9-RELEASE-24`）
 
 TAK 另外發布一個只有設定腳本的小套件，用來建出 5.8 管理介面所說的「支援的 LDAP 容器」。2026-11-14 已原樣建置並搭配 TAK Server 實測。
 
@@ -93,9 +93,9 @@ TAK 另外發布一個只有設定腳本的小套件，用來建出 5.8 管理�
 
 ```yaml
   tak-ldap:
-    image: takserver-ldap:5.8-release-92
+    image: takserver-ldap:5.9-release-24
     build:
-      context: ./vendor/takserver-ldap-5.8-RELEASE-92
+      context: ./vendor/takserver-ldap-5.9-RELEASE-24
       dockerfile: Dockerfile.takserver-ldap
     profiles: ["ldap"]
     env_file:

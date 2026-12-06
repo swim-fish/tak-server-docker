@@ -21,7 +21,7 @@ from atak_package_identity import write_identity
 
 
 PROJECT = Path(__file__).resolve().parents[1]
-UPSTREAM = PROJECT / "vendor" / "takserver-docker-hardened-5.8-RELEASE-92"
+UPSTREAM = PROJECT / "vendor" / "takserver-docker-hardened-5.9-RELEASE-24"
 RUNTIME = PROJECT / "runtime"
 SECRETS = RUNTIME / "secrets"
 PRIVATE = RUNTIME / "pki" / "private"
@@ -71,7 +71,7 @@ def make_leaf(
     if san:
         lines.append(f"subjectAltName={san}")
     ext.write_text("[leaf_ext]\n" + "\n".join(lines) + "\n", encoding="ascii", newline="\n")
-    run(openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:3072", "-aes-256-cbc", "-pass", "env:TAK_LEAF_PASS", "-out", str(key), env=env)
+    run(openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:4096", "-aes-256-cbc", "-pass", "env:TAK_LEAF_PASS", "-out", str(key), env=env)
     run(openssl, "req", "-new", "-sha256", "-key", str(key), "-passin", "env:TAK_LEAF_PASS", "-subj", f"/C=TW/O=TAK Local/OU=Local Test/CN={common_name}", "-out", str(csr), env=env)
     run(openssl, "ca", "-batch", "-config", str(PRIVATE / "issuing-ca.cnf"), "-extensions", "leaf_ext", "-extfile", str(ext), "-days", "730", "-notext", "-in", str(csr), "-out", str(cert), "-passin", "env:TAK_INTERMEDIATE_PASS", env=env)
     return key, cert

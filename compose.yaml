@@ -2,9 +2,9 @@ name: tak-local
 
 services:
   tak-db:
-    image: takserver-db-hardened:5.8-release-92
+    image: takserver-db-hardened:5.9-release-24
     build:
-      context: ./vendor/takserver-docker-hardened-5.8-RELEASE-92
+      context: ./vendor/takserver-docker-hardened-5.9-RELEASE-24
       dockerfile: docker/Dockerfile.hardened-takserver-db
     entrypoint: ["/bin/bash", "/opt/local/db-entrypoint.sh"]
     volumes:
@@ -30,9 +30,9 @@ services:
 
   tak-ldap:
     # Optional directory for TAK groups; see docs/tak-server/openldap-groups.md.
-    image: takserver-ldap:5.8-release-92
+    image: takserver-ldap:5.9-release-24
     build:
-      context: ./vendor/takserver-ldap-5.8-RELEASE-92
+      context: ./vendor/takserver-ldap-5.9-RELEASE-24
       dockerfile: Dockerfile.takserver-ldap
     profiles: ["ldap"]
     # The upstream entrypoint starts slapd as root unless these flags are passed.
@@ -63,9 +63,9 @@ services:
         max-file: "3"
 
   tak-server:
-    image: takserver-hardened:5.8-release-92
+    image: takserver-hardened:5.9-release-24
     build:
-      context: ./vendor/takserver-docker-hardened-5.8-RELEASE-92
+      context: ./vendor/takserver-docker-hardened-5.9-RELEASE-24
       dockerfile: docker/Dockerfile.hardened-takserver
     environment:
       ADMIN_CERT_NAME: admin

@@ -8,7 +8,7 @@
 
 各目錄的責任：
 
-- `vendor/takserver-docker-hardened-5.8-RELEASE-92/tak/` 是 Docker build context 的一部分，包含 TAK Server WAR、JAR、schema、啟動腳本、資料庫工具及安全性套件。
+- `vendor/takserver-docker-hardened-5.9-RELEASE-24/tak/` 是 Docker build context 的一部分，包含 TAK Server WAR、JAR、schema、啟動腳本、資料庫工具及安全性套件。
 - `docker/Dockerfile.hardened-takserver` 會把官方 `tak/` 複製到 image 的 `/opt/tak`。
 - `runtime/tak/` 只保存這一套部署的設定、keystore、truststore、CRL 與管理憑證，再由 Compose bind mount 覆蓋 `/opt/tak` 的對應位置。
 - `scripts/bootstrap_local.py` 只讀取官方 `tak/CoreConfig.example.xml` 當設定範本，其餘 `runtime/tak` 檔案由腳本產生。
@@ -101,7 +101,7 @@ Get-Content .\runtime\secrets\mumble_server_password
 
 | 位置 | 用途 |
 | --- | --- |
-| `vendor/takserver-ldap-5.8-RELEASE-92/` | 官方 LDAP 套件，`tak-ldap` 映像的 build context |
+| `vendor/takserver-ldap-5.9-RELEASE-24/` | 官方 LDAP 套件，`tak-ldap` 映像的 build context |
 | `runtime/secrets/ldap_admin_password`、`ldap_bind_password` | 目錄管理者與唯讀服務帳號 `cn=takbind` 的密碼 |
 | `runtime/secrets/tak-ldap.env` | 容器的 `LDAP_BASE_DN`、`LDAP_ADMIN`、`LDAP_ADMIN_PASSWORD` |
 | `runtime/pki/ldap/` | `server.crt`、`server.key`（未加密，`slapd` 無法輸入密碼）與 `root-ca.pem`（憑證鏈） |

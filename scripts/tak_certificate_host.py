@@ -499,7 +499,7 @@ def issue(request: dict, *, defer_registration: bool = False) -> dict:
                      TAK_INTERMEDIATE_PASS=(RUNTIME / "secrets" / "intermediate_ca_password")
                      .read_text(encoding="ascii").strip())
     backup = ca_backup()
-    command([openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:3072",
+    command([openssl, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:4096",
              "-aes-256-cbc", "-pass", "env:TAK_CLIENT_KEY_PASS", "-out", str(key)], env=env)
     command([openssl, "req", "-new", "-sha256", "-key", str(key), "-passin",
              "env:TAK_CLIENT_KEY_PASS", "-subj", f"/C=TW/O=TAK Local/OU=Client/CN={cn}",

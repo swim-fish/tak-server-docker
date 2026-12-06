@@ -75,7 +75,7 @@
         <text x="240" y="268" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">tak-server</text>
         <rect x="80" y="280" width="320" height="24" rx="4" fill="#2d3142" fill-opacity="0.05" stroke="#4f5d75" stroke-width="0.8"/>
         <text x="88" y="296" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">takserver (hardened)</text>
-        <text x="392" y="296" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">5.8-RELEASE-92</text>
+        <text x="392" y="296" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">5.9-RELEASE-24</text>
 
         <!-- Node: share-public -->
         <rect x="72" y="348" width="336" height="84" rx="6" fill="#f5f5f5"/>
