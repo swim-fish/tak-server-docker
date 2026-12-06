@@ -9,6 +9,7 @@
 | 官方套件 | `takserver-docker-hardened-5.9-RELEASE-24.zip` |
 | TAK／資料庫映像標籤 | `takserver-hardened:5.9-release-24`／`takserver-db-hardened:5.9-release-24` |
 | OpenLDAP（選用，`ldap` profile） | 官方套件 `takserver-ldap-5.9-RELEASE-24.zip`；映像標籤 `takserver-ldap:5.9-release-24`；只接內部網路，不發布通訊埠 |
+| XMPP（選用，`xmpp` profile） | `prosodyim/prosody:13.0`，以 digest 固定；映像內 OpenSSL 3.5 |
 | TAK 執行環境 | Java 25；資料庫套件為 PostgreSQL 18／PostGIS 3.6 |
 | Mumble 映像 | `mumblevoip/mumble-server:v1.5.915-1` |
 | MediaMTX 映像 | `bluenviron/mediamtx:1.21.1`；測試使用 `1.21.1-ffmpeg` |
@@ -34,6 +35,7 @@ Vx 標籤中的 `[5.6.0]` 是套件標示；與 ATAK 5.7 的可用性以本次�
 | 控制台即時預覽 | `127.0.0.1:8890/TCP`、`127.0.0.1:8190/TCP/UDP` | 僅 Windows 本機；與公開觀看分開 |
 | 分享下載與 QR | `10065/TCP`，綁定 `TAK_BIND_IP` | 容器端 `8765/TCP`；僅在 `sharing` profile 啟動 |
 | 控制台管理 | `127.0.0.1:10066/TCP` | 容器端 `8766/TCP`；Windows 管理 worker 由登入後排程啟動 |
+| XMPP（選用，`xmpp` profile） | `5222/TCP`，綁定 `TAK_BIND_IP` | STARTTLS；TAK Chat 使用，見 [XMPP 服務](../xmpp/tak-chat.md) |
 | PostgreSQL | 不發布 | `5432/TCP`，限 `tak-backend` |
 | mDNS | `5353/UDP` | Windows multicast，非 Compose port mapping |
 

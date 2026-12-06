@@ -16,7 +16,9 @@
 | 設定、測試或移除 Windows 名稱解析 | [mDNS](network/mdns.md) |
 | 啟用熱點與防火牆、處理重新開機後的連線 | [防火牆](network/firewall.md) |
 | 查目前的 TCP／UDP 通訊埠、對外範圍與防火牆規則 | [通訊埠與連線方向](network/ports-and-protocols.md) |
+| 啟用 TAK Chat 用的 XMPP 服務，選擇 CNSA 1.0、後量子混合或 CNSA 2.0 的 TLS 設定檔 | [XMPP 服務（TAK Chat）](xmpp/tak-chat.md) |
 | 理解憑證鏈、SAN、TAK 信任憑證鏈資料庫與更新 CRL | [憑證與撤銷](security/certificates.md) |
+| 查各服務憑證由哪個 CA 簽發，以及金鑰、簽章與有效期間 | [憑證鏈總覽](reference/certificate-chains.md) |
 | 主機 IP 變更後重新簽發服務憑證 SAN | [服務憑證 SAN 更新](security/service-san-renewal.md) |
 | 核對憑證信任鏈與中繼 CA 替換的證據邊界 | [憑證信任設計報告](reports/tak-certificate-trust-design-report.md) |
 | 準備與驗證中繼 CA 輪替 | [CA 輪替測試計畫](plans/ca-rotation.md) |

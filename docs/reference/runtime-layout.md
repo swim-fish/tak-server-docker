@@ -95,6 +95,22 @@ Get-Content .\runtime\secrets\mumble_server_password
 
 此命令會把密碼顯示在目前終端機。不要把輸出貼入文件、issue、聊天、螢幕截圖或 shell transcript。這個密碼和 `mumble_superuser_password`、`tak_store_password`、ATAK client certificate 都不同。
 
+## XMPP（選用）
+
+啟用 `xmpp` profile 時多出下列檔案，由 `scripts/provision_xmpp.py` 產生，不進 Git。操作見 [XMPP 服務（TAK Chat）](../xmpp/tak-chat.md)。
+
+| 位置 | 用途 |
+| --- | --- |
+| `runtime/pki/xmpp/ca/` | XMPP 專用根 CA 的憑證與加密的私鑰（`ecdsa`，選用 `mldsa`） |
+| `runtime/pki/xmpp/server/` | 伺服器憑證與未加密的私鑰；容器只掛載這個目錄 |
+| `runtime/secrets/xmpp_root_ca_password`、`xmpp_truststore_password` | 根 CA 私鑰與信任庫的密碼 |
+| `runtime/secrets/xmpp_user_<名稱>` | 各帳號的密碼 |
+| `runtime/packages/xmpp/xmpp-truststore-ecdsa.p12` | TAK Chat 匯入的信任庫 |
+| `runtime/pki/xmpp/server/ldap-root-ca.pem` | `XMPP_AUTH=ldap` 時驗證 LDAPS 憑證用的根 CA，由 `provision_xmpp.py ldap` 複製 |
+| `runtime/secrets/xmpp-ldap.env` | `XMPP_AUTH=ldap` 時傳給容器的目錄查詢帳號密碼 |
+| `runtime/secrets/ldap_user_<名稱>` | `provision_xmpp.py ldap-password` 為目錄使用者設定的密碼 |
+| `runtime/pki/xmpp/server/takca-key.pem`、`takca-fullchain.pem` | 只在測試 `XMPP_CERT_CHAIN=takca` 時存在：TAK 中繼 CA 簽發的 P-384 伺服器憑證，手動產生 |
+
 ## OpenLDAP（選用）
 
 啟用 `ldap` profile 時多出下列檔案，全部由 `scripts/manage_tak_ldap.py prepare` 產生，不進 Git。操作見 [OpenLDAP 與 TAK Server 群組管理](../tak-server/openldap-groups.md#10-本專案的部署方式)。

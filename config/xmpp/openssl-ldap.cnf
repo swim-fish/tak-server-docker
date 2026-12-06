@@ -1,0 +1,14 @@
+# OpenSSL settings of the XMPP service when XMPP_AUTH is ldap.
+# The first two entries are the limit of openssl-internal.cnf. The RSA entries are for
+# the outgoing LDAPS connection only: the directory has an RSA certificate of the TAK CA.
+# The XMPP listener has no RSA key, so it cannot sign with them.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+SignatureAlgorithms = ecdsa_secp384r1_sha384:mldsa87:rsa_pss_rsae_sha384:rsa_pss_rsae_sha256:rsa_pkcs1_sha256

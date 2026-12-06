@@ -189,6 +189,50 @@ services:
     cap_drop:
       - ALL
 
+  tak-xmpp:
+    # XMPP service for the ATAK TAK Chat plugin. See docs/xmpp/tak-chat.md.
+    image: prosodyim/prosody:13.0@sha256:a16187c6d836237a507184985c902cd4e58267390df23ebd6d111b0c30916d01
+    profiles: ["xmpp"]
+    environment:
+      XMPP_DOMAIN: ${XMPP_DOMAIN:-takbox.local}
+      XMPP_TLS_PROFILE: ${XMPP_TLS_PROFILE:-cnsa1}
+      XMPP_AUTH: ${XMPP_AUTH:-internal}
+      XMPP_CERT_CHAIN: ${XMPP_CERT_CHAIN:-}
+      OPENSSL_CONF: /etc/prosody/openssl-${XMPP_AUTH:-internal}.cnf
+      # Trust anchor for LDAPS when XMPP_AUTH is ldap.
+      LDAPTLS_CACERT: /certs/ldap-root-ca.pem
+    env_file:
+      # Written by scripts/provision_xmpp.py ldap; holds the directory bind password.
+      - path: ./runtime/secrets/xmpp-ldap.env
+        required: false
+    volumes:
+      - ./config/xmpp/prosody.cfg.lua:/etc/prosody/prosody.cfg.lua:ro
+      - ./config/xmpp/openssl-internal.cnf:/etc/prosody/openssl-internal.cnf:ro
+      - ./config/xmpp/openssl-ldap.cnf:/etc/prosody/openssl-ldap.cnf:ro
+      - ./runtime/pki/xmpp/server:/certs:ro
+      - xmpp-data:/var/lib/prosody
+    ports:
+      - "${TAK_BIND_IP:-192.168.137.1}:5222:5222/tcp"
+    networks:
+      # The backend network is used only to reach tak-ldap.
+      tak-backend:
+        ipv4_address: 172.28.0.5
+      tak-edge: {}
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "prosodyctl status | grep -q 'is running'"]
+      start_period: 20s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
   mediamtx:
     image: bluenviron/mediamtx:1.21.1
     command: ["/config/mediamtx.yml"]
@@ -366,6 +410,7 @@ volumes:
   mumble-data: {}
   share-state: {}
   share-files: {}
+  xmpp-data: {}
 
 secrets:
   tak_store_password:
